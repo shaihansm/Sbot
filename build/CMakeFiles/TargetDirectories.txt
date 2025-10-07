@@ -1,0 +1,3 @@
+/home/shaihan/Sbot_sim/build/CMakeFiles/sbot_v3_sim.dir
+/home/shaihan/Sbot_sim/build/CMakeFiles/edit_cache.dir
+/home/shaihan/Sbot_sim/build/CMakeFiles/rebuild_cache.dir

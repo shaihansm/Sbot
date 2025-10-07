@@ -1,0 +1,124 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="s_bot_v3">
+  <compiler angle="radian" meshdir="." eulerseq="XYZ"/>
+  
+  <option timestep="0.002" iterations="100" solver="Newton" gravity="0 0 -9.81" impratio="2" tolerance="1e-8"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="120" elevation="-20"/>
+  </visual>
+
+  <asset>
+    <!-- Sky background -->
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <!-- Checker ground texture -->
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+        rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+    
+    <!-- Scaled meshes - assuming original meshes are in mm, scale to meters -->
+    <mesh name="core_mesh" file="core.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_arm_mesh" file="LeftArm.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_arm_mesh" file="RightArm.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="left_magnet_mesh" file="LeftMagnet.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="right_magnet_mesh" file="RightMagnet.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <default>
+    <joint damping="0.1" armature="0.001" frictionloss="0.01" limited="true" stiffness="0.005"/>
+    <geom friction="1.0 0.1 0.1" condim="3" solimp="0.95 0.99 0.001" solref="0.02 1"/>
+    <default class="collision">
+      <geom condim="3" group="0" type="mesh" solimp="0.95 0.99 0.001" solref="0.02 1" />
+    </default>
+    <default class="visual">
+      <geom group="1" conaffinity="0" contype="0" type="mesh" />
+    </default>
+  </default>
+
+  <worldbody>
+    <!-- Lighting -->
+    <light pos="0 0 5" dir="0 0 -1" directional="true"/>
+    <!-- Ground plane -->
+    <geom name="floor" type="plane" pos="0 0 0" size="0 0 1"
+          material="groundplane" friction="0.8 0.1 0.1"/>
+    
+    <!-- Core Body - Center 'O' -->
+    <body name="base" pos="0 0 0.0" quat="1 0 0 0">
+      <freejoint name="root"/>
+      <!-- Scaled down mass and inertia for smaller robot -->
+      <inertial pos="0 0 0" quat="1 0 0 0" mass="0.05" diaginertia="0.00001 0.00001 0.00001"/>
+      <geom class="collision" mesh="core_mesh" rgba="0.9 0.9 0.9 1"/>
+      
+      <!-- Left Arm Assembly: o- (all joints at core center) pos="0.0085 0.002 0" axisangle="0 -1.2 0 0.2" -->
+      <body name="left_arm_yaw" pos="0.0 0.002 0.0" >
+        <inertial pos="0.0 0 0"  mass="0.02" diaginertia="0.000005 0.000005 0.000005"/>
+        <!-- YAW joint at core center, pointing up (Z-axis) -->
+        <joint name="left_yaw" pos="0.0155 0 0.0025" axis="0 0 1" range="-0.77 0.77" damping="0.1" armature="0.001"/>
+        
+        <body name="left_arm_pitch" pos="0 0 0" quat="1 0 0 0">
+          <inertial pos="0.0 0 0" quat="1 0 0 0" mass="0.015" diaginertia="0.000003 0.000003 0.000003"/>
+          <!-- PITCH joint at core center, pointing in Y direction -->
+          <joint name="left_pitch_joint" pos="0.014 0.0 0.002" axis="0 1 0" limited="false" damping="0.1" armature="0.001"/>
+          
+          <body name="left_arm_roll" pos="0 0 0" quat="1 0 0 0">
+            <inertial pos="0.0 0 0" quat="1 0 0 0" mass="0.01" diaginertia="0.000002 0.000002 0.000002"/>
+            <!-- ROLL joint at core center, pointing in X direction -->
+            <joint name="left_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.77 0.77" damping="0.1" armature="0.001"/>
+            <!-- Arm mesh extends in +X direction from core -->
+            <geom class="collision" mesh="left_arm_mesh" pos="0.0 0 0"  rgba="0.7 0.7 0.9 1"/>
+            
+            <!-- Left magnet 'o' at end of arm -->
+            <body name="left_magnet" pos="0.0 0 0" quat="1 0 0 0">
+              <inertial pos="0 0 0" quat="1 0 0 0" mass="0.005" diaginertia="0.000001 0.000001 0.000001"/>
+              <geom class="collision" mesh="left_magnet_mesh" rgba="0.9 0.9 0.9 1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+
+      <!-- Right Arm Assembly: -o (all joints at core center) axisangle="0 -1.2 0 0.2" -->
+      <body name="right_arm_yaw" pos="-0.0035 -0.002 -0.0035" >
+        <inertial pos="0.002 0.002 0.002" quat="1 0 0 0" mass="0.02" diaginertia="0.000005 0.000005 0.000005"/>
+        <!-- YAW joint at core center -->
+        <joint name="right_yaw" pos="0.015 0.02 0.002" axis="0 0 1" range="-0.77 0.77" damping="0.1" armature="0.001"/>
+        
+        <body name="right_arm_pitch" pos="0.002 0 0.002" >
+          <inertial pos="0.0 0.0 0.0" quat="1 0 0 0" mass="0.015" diaginertia="0.000003 0.000003 0.000003"/>
+          <!-- PITCH joint at core center -->
+          <joint name="right_pitch_joint" pos="0.0155 0.02 0.002" axis="0 1 0" limited="false" damping="0.1" armature="0.001"/>
+          
+          <body name="right_arm_roll" pos="0.002 0 0.002" >
+            <inertial pos="0.002 0.002 0.002" mass="0.01" />
+            <!-- ROLL joint at core center -->
+            <joint name="right_roll_joint" pos="0.015 0.02 0.002" axis="1 0 0" range="-0.77 0.77" damping="0.1" armature="0.001"/>
+            <!-- Arm mesh extends in -X direction from core -->
+            <geom class="collision" mesh="right_arm_mesh"  pos="0.0 0 0" rgba="0.7 0.7 0.9 1"/>
+            
+            <!-- Right magnet 'o' at end of arm -->
+            <body name="right_magnet" pos="0.0 0 0" quat="1 0 0 0">
+              <inertial pos="0 0 0" quat="1 0 0 0" mass="0.005" diaginertia="0.000001 0.000001 0.000001"/>
+              <geom class="collision" mesh="right_magnet_mesh" rgba="0.9 0.9 0.9 1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  
+  <actuator>
+    <!-- Scaled motor gains for smaller robot -->
+    <motor name="left_yaw_motor" joint="left_yaw" gear="0.5" ctrllimited="true" ctrlrange="-1 1"/>
+    <motor name="left_pitch_motor" joint="left_pitch_joint" gear="0.5" ctrllimited="true" ctrlrange="-1 1"/>
+    <motor name="left_roll_motor" joint="left_roll_joint" gear="0.5" ctrllimited="true" ctrlrange="-1 1"/>
+    <motor name="right_yaw_motor" joint="right_yaw" gear="0.5" ctrllimited="true" ctrlrange="-1 1"/>
+    <motor name="right_pitch_motor" joint="right_pitch_joint" gear="0.5" ctrllimited="true" ctrlrange="-1 1"/>
+    <motor name="right_roll_motor" joint="right_roll_joint" gear="0.5" ctrllimited="true" ctrlrange="-1 1"/>
+  </actuator>
+  
+  <keyframe>
+    <!-- Adjusted initial height for scaled robot -->
+    <key name="default" qpos="0 0 0.0 0 0 0 0 0 0 0 0 0 0" />
+  </keyframe>
+</mujoco>

@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="s_bot_v3">
+  <compiler angle="radian" meshdir="." eulerseq="XYZ"/>
+  
+  <option timestep="0.002" iterations="100" solver="Newton" gravity="0 0 -9.81" impratio="2" tolerance="1e-8"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="120" elevation="-20"/>
+  </visual>
+
+  <asset>
+    <!-- Sky background -->
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <!-- Checker ground texture -->
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+        rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+    
+    <mesh name="core_mesh" file="core.stl"/>
+    <mesh name="left_arm_mesh" file="LeftArm.stl"/>
+    <mesh name="right_arm_mesh" file="RightArm.stl"/>
+    <mesh name="left_magnet_mesh" file="LeftMagnet.stl"/>
+    <mesh name="right_magnet_mesh" file="RightMagnet.stl"/>
+  </asset>
+
+  <default>
+    <joint damping="1.0" armature="0.01" frictionloss="0.1" limited="true" stiffness="0.05"/>
+    <geom friction="1.0 0.1 0.1" condim="3" solimp="0.95 0.99 0.001" solref="0.02 1"/>
+    <default class="collision">
+      <geom condim="3" group="0" type="mesh" solimp="0.95 0.99 0.001" solref="0.02 1" />
+    </default>
+    <default class="visual">
+      <geom group="1" conaffinity="0" contype="0" type="mesh" />
+    </default>
+  </default>
+
+  <worldbody>
+    <!-- Lighting -->
+    <light pos="0 0 5" dir="0 0 -1" directional="true"/>
+    <!-- Infinite collision plane with visible checker texture -->
+    <geom name="floor" type="plane" pos="0 0 0" size="0 0 1"
+          material="groundplane" friction="0.8 0.1 0.1"/>
+    
+    <!-- Core Body -->
+    <body name="base" pos="0 0 0" axisangle="0 0 1 0">
+      <freejoint name="root"/>
+      <inertial pos="0 0 0" quat="1 0 0 0" mass="0.5" diaginertia="0.001 0.001 0.001"/>
+      <geom class="collision" mesh="core_mesh" rgba="0.9 0.9 0.9 1"/>
+
+      <!-- Left Arm Chain -->
+      <body name="left_arm_yaw" pos="0.0 0 0" axisangle="0 0 1 0">
+        <inertial pos="0 0 0" quat="1 0 0 0" mass="0.2" diaginertia="0.0005 0.0005 0.0005"/>
+        <joint name="left_yaw" pos="0.08 -0.04 0.1" axis="0 0 1" range="-3.14 3.14" damping="1.0" armature="0.01"/>
+        
+        <body name="left_arm_pitch" pos="0.0 0 0" axisangle="0 0 1 0">
+          <inertial pos="0 0 0" quat="1 0 0 0" mass="0.15" diaginertia="0.0003 0.0003 0.0003"/>
+          <joint name="left_pitch_joint" pos="0.08 0.0 -0.1" axis="0 1 0" range="-1.57 1.57" damping="1.0" armature="0.01"/>
+          
+          <body name="left_arm_roll" pos="0.0 0 0" axisangle="0 0 1 0">
+            <inertial pos="0 0 0" quat="1 0 0 0" mass="0.1" diaginertia="0.0002 0.0002 0.0002"/>
+            <joint name="left_roll_joint" pos="0.08 0.04 -0.1" axis="1 0 0" range="-1.57 1.57" damping="1.0" armature="0.01"/>
+            <geom class="collision" mesh="left_arm_mesh" rgba="0.9 0.9 0.9 1"/>
+            
+            <body name="left_magnet" pos="0.0 0 0" axisangle="0 0 1 0">
+              <inertial pos="0 0 0" quat="1 0 0 0" mass="0.05" diaginertia="0.0001 0.0001 0.0001"/>
+              <geom class="collision" mesh="left_magnet_mesh" rgba="0.9 0.9 0.9 1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+
+      <!-- Right Arm Chain -->
+      <body name="right_arm_yaw" pos="0.0 0 0" axisangle="0 0 1 0">
+        <inertial pos="0 0 0" quat="1 0 0 0" mass="0.2" diaginertia="0.0005 0.0005 0.0005"/>
+        <joint name="right_yaw" pos="-0.08 -0.04 -0.1" axis="0 0 1" range="-3.14 3.14" damping="1.0" armature="0.01"/>
+        
+        <body name="right_arm_pitch" pos="0.0 0 0" axisangle="0 0 1 0">
+          <inertial pos="0 0 0" quat="1 0 0 0" mass="0.15" diaginertia="0.0003 0.0003 0.0003"/>
+          <joint name="right_pitch_joint" pos="-0.08 0.0 -0.1" axis="0 1 0" range="-1.57 1.57" damping="1.0" armature="0.01"/>
+          
+          <body name="right_arm_roll" pos="0.0 0 0" axisangle="0 0 1 0">
+            <inertial pos="0 0 0" quat="1 0 0 0" mass="0.1" diaginertia="0.0002 0.0002 0.0002"/>
+            <joint name="right_roll_joint" pos="-0.08 0.04 -0.1" axis="1 0 0" range="-1.57 1.57" damping="1.0" armature="0.01"/>
+            <geom class="collision" mesh="right_arm_mesh" rgba="0.9 0.9 0.9 1"/>
+            
+            <body name="right_magnet" pos="0.0 0 0" axisangle="0 0 1 0">
+              <inertial pos="0 0 0" quat="1 0 0 0" mass="0.05" diaginertia="0.0001 0.0001 0.0001"/>
+              <geom class="collision" mesh="right_magnet_mesh" rgba="0.9 0.9 0.9 1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  
+  <actuator>
+    <motor joint="left_yaw" gear="5" ctrllimited="true" ctrlrange="-1 1"/>
+    <motor joint="left_pitch_joint" gear="5" ctrllimited="true" ctrlrange="-1 1"/>
+    <motor joint="left_roll_joint" gear="5" ctrllimited="true" ctrlrange="-1 1"/>
+    <motor joint="right_yaw" gear="5" ctrllimited="true" ctrlrange="-1 1"/>
+    <motor joint="right_pitch_joint" gear="5" ctrllimited="true" ctrlrange="-1 1"/>
+    <motor joint="right_roll_joint" gear="5" ctrllimited="true" ctrlrange="-1 1"/>
+  </actuator>
+  
+  <keyframe>
+    <key name="default" qpos="0 0 0 0 0 0 0 0 0 0 0 0 0" />
+  </keyframe>
+</mujoco> 

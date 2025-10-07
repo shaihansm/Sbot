@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/sbot_v3_sim.dir/main.cpp.o -o sbot_v3_sim   -L/usr/local/mujoco/lib  -L/usr/local/lib  -Wl,-rpath,/usr/local/mujoco/lib:/usr/local/lib -lmujoco -lglfw -lGL -lm 
